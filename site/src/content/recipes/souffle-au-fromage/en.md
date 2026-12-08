@@ -9,6 +9,8 @@ cookTime: [30, 35]
 category: Main course
 cuisine: French
 keywords: [soufflé, cheese, Comté, béchamel]
+image: ./photo.webp
+imageAlt: Golden cheese soufflé turned out onto a wooden board
 ingredients:
   - 4 eggs
   - 40 g butter, plus a little for the dish
