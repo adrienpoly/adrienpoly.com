@@ -1,3 +1,44 @@
+# Recipes section (FR + EN), published from Codex — 2026-12-08
+
+Branch: `feat/recipes`. Ends with a PR, nothing merged.
+
+## Acceptance criteria
+
+- One folder per recipe in `site/src/content/recipes/<id>/` with `fr.md` and `en.md` (structured frontmatter) and an optional photo.
+- Pages at `/fr/recettes/<slug>/` and `/en/recipes/<slug>/`, lists at `/fr/recettes/` and `/en/recipes/`, linked to each other with `hreflang`.
+- Each recipe page carries valid schema.org `Recipe` JSON-LD (name, image if any, author, dates, yield, ISO times, ingredients, HowToStep instructions).
+- Build fails if a recipe misses a language, has an invalid field or a duplicate slug.
+- Codex skill `.agents/skills/add-recipe/SKILL.md` (also visible to Claude Code) that adds a recipe and opens a PR.
+- First recipe: Soufflé au fromage. Home "Recipes" link; home still fits a 700px-tall window.
+
+## Checklist
+
+- [x] Schema + `lib/recipes.ts` (pairing, URLs, JSON-LD)
+- [x] Base/Page: `lang`, alternates, head slot, nav
+- [x] List + recipe pages, styles
+- [x] Soufflé FR + EN
+- [x] Home link
+- [x] Skill, dry-run by a fresh agent (crêpes), rules tightened from its report; `restTime` added
+- [x] Verify: check, build, JSON-LD parsed, four build failures, screenshots desktop + phone, home at 700px tall and 320px wide
+- [x] CLAUDE.md, commit, PR
+- [ ] After merge: Google Rich Results Test on the live URL; set up the Codex environment (Node 24, `corepack enable && pnpm install`)
+
+## Working notes
+
+- The glob loader uses a `slug` frontmatter field as the entry id: ids are set with `generateId` (`<folder>/<lang>`) so FR and EN slugs may be equal.
+- The home links did not wrap: with four links they overflowed at 320px. They now wrap; desktop unchanged (pixel diff: none).
+- In this shell `cp` is `cp -i`: scripts that restore files must use `/bin/cp -f` (and zsh does not word-split `$VAR` commands).
+
+## Results
+
+- `site/src/content/recipes/souffle-au-fromage/{fr,en}.md`: first recipe.
+- `site/src/lib/recipes.ts`, `site/src/pages/[lang]/[section]/`: pairing, URLs, labels, JSON-LD, list and recipe pages.
+- `Base.astro` (`lang`, `alternates`, head slot), `Page.astro` (localized nav), home "Recipes" link.
+- `.agents/skills/add-recipe/SKILL.md` (+ `.claude/skills/add-recipe` symlink).
+- Verified: `pnpm check` (0 errors), `pnpm test` (85 passed), `pnpm build`; JSON-LD of both pages read back; build fails on missing language, missing `imageAlt`, bad slug, draft mismatch; with a photo, the JSON-LD image is a 1200px JPEG; screenshots at 1280 and 390 wide.
+
+---
+
 # Astro site with articles + installable PWAs
 
 Full plan: `~/.claude/plans/delightful-puzzling-horizon.md`. Branch: `feat/astro-site-and-pwa`.

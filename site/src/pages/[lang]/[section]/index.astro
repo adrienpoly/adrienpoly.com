@@ -1,0 +1,190 @@
+---
+// Recipe list, one page per language: /fr/recettes/ and /en/recipes/.
+import { Image } from "astro:assets";
+import Page from "../../../layouts/Page.astro";
+import {
+  formatMinutes,
+  getRecipes,
+  LABELS,
+  LANGS,
+  SECTION,
+  sectionUrl,
+  yieldText,
+  type Lang,
+  type Recipe,
+} from "../../../lib/recipes";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang, section: SECTION[lang] }, props: { lang } }));
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const other: Lang = lang === "fr" ? "en" : "fr";
+const labels = LABELS[lang];
+const recipes = await getRecipes(lang);
+const alternates = LANGS.map((l) => ({ lang: l, href: sectionUrl(l) }));
+
+// One string, because the HTML minifier would drop the spaces around inline separators.
+function facts(recipe: Recipe): string {
+  const { data } = recipe;
+  return [
+    yieldText(recipe),
+    `${labels.prep} ${formatMinutes(data.prepTime, lang)}`,
+    data.cookTime && `${labels.cook} ${formatMinutes(data.cookTime, lang)}`,
+    data.restTime && `${labels.rest} ${formatMinutes(data.restTime, lang)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+---
+
+<Page title={labels.recipes} description={labels.listDescription} lang={lang} alternates={alternates}>
+  <div class="list-header">
+    <h1>{labels.recipes}</h1>
+    <a class="other-lang" href={sectionUrl(other)} hreflang={other} lang={other}>{labels.otherLanguageList}</a>
+  </div>
+
+  {recipes.length === 0 && <p class="empty">{labels.empty}</p>}
+
+  <ul class="recipe-list">
+    {
+      recipes.map(({ recipe }) => (
+        <li>
+          <a href={recipe.url}>
+            <div>
+              <h2>
+                {recipe.data.title}
+                {recipe.data.draft && <span class="draft">{labels.draft}</span>}
+              </h2>
+              <p>{recipe.data.description}</p>
+              <p class="facts">{facts(recipe)}</p>
+            </div>
+            {recipe.data.image && (
+              <Image src={recipe.data.image} alt="" width={192} height={192} class="thumb" />
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Page>
+
+<style>
+  .list-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 40px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 5.2vw, 44px);
+    font-weight: 560;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--text-strong);
+  }
+
+  .other-lang {
+    padding-bottom: 3px;
+    font-size: 14px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 0.2s;
+  }
+
+  .other-lang:hover {
+    border-color: var(--accent);
+  }
+
+  .empty {
+    color: var(--text-muted);
+  }
+
+  .recipe-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recipe-list li {
+    border-top: 1px solid var(--border);
+  }
+
+  .recipe-list a {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    text-decoration: none;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    color: var(--text-strong);
+    text-wrap: balance;
+    transition: color 0.2s;
+  }
+
+  a:hover h2 {
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .facts {
+    margin-top: 8px;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thumb {
+    flex-shrink: 0;
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .draft {
+    margin-left: 10px;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    vertical-align: 2px;
+  }
+
+  @media (max-width: 760px) {
+    .recipe-list a {
+      padding: 20px 0;
+    }
+
+    .thumb {
+      width: 72px;
+      height: 72px;
+    }
+  }
+</style>

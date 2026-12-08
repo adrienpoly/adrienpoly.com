@@ -53,6 +53,11 @@ A push to `master` is a production deploy.
 
 To add an article: create the folder and `index.md`, write it with `draft: true`, check it with `pnpm dev`, then remove `draft`.
 
+- **Recipes** are the only bilingual part of the site. One folder per recipe, `src/content/recipes/<id>/` (the id is the French slug), holding `fr.md`, `en.md` and an optional photo. Everything is in the frontmatter (servings, prep, cook and rest times in minutes or `[min, max]`, ingredients, steps, `slug` per language); the Markdown body is optional and shows as "Notes". The schema is in `src/content.config.ts`; its `generateId` keeps ids as `<id>/<lang>`, because the glob loader would otherwise use the `slug` field as the id. `src/lib/recipes.ts` pairs the two languages and fails the build when one is missing, a slug is taken twice or only one file is a draft. It also holds the UI texts of both languages and builds the schema.org `Recipe` JSON-LD (times take the top of a range; schema.org has no rest time, so it only counts in `totalTime`).
+- Recipe pages are `src/pages/[lang]/[section]/`: `/fr/recettes/<slug>/` and `/en/recipes/<slug>/`, linked to each other with `hreflang`. `Base.astro` takes `lang`, `alternates` and a `head` slot. The home page links to the English list; the page header links to the list in the page's language.
+
+To add a recipe: use the `add-recipe` skill (`.agents/skills/add-recipe/SKILL.md`, read by Codex; `.claude/skills/add-recipe` links to it). It writes both files, runs check and build, and opens a PR.
+
 ## Timer app (`apps/timer/`)
 
 Stack: Vite + React + TypeScript, Ionic (forced to iOS mode) for modals, sheets, alerts, toasts and drag-to-reorder, `vite-plugin-pwa` for the manifest and service worker, and Capacitor plugin APIs for storage and haptics. The Capacitor APIs fall back to web implementations, so the same code runs as a PWA and can later be wrapped as a native iOS app (`capacitor.config.ts` is in place; no `ios/` project is generated yet).

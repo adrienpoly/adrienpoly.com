@@ -1,9 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import { getArticles } from "../lib/articles";
+import { getRecipes, sectionUrl } from "../lib/recipes";
 
-// The link only shows once something is published (drafts count in dev only).
+// The links only show once something is published (drafts count in dev only).
 const hasArticles = (await getArticles()).length > 0;
+const hasRecipes = (await getRecipes("en")).length > 0;
 ---
 
 <Base title="Adrien Poly">
@@ -17,6 +19,7 @@ const hasArticles = (await getArticles()).length > 0;
 
     <nav class="v5-links" aria-label="Links">
       {hasArticles && <a href="/articles/">Articles</a>}
+      {hasRecipes && <a href={sectionUrl("en")}>Recipes</a>}
       <a href="https://github.com/adrienpoly" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://x.com/adrienpoly" target="_blank" rel="noopener noreferrer">Twitter</a>
       <a href="https://linkedin.com/in/adrienpoly" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -135,7 +138,9 @@ const hasArticles = (await getArticles()).length > 0;
     position: relative;
     z-index: 1;
     display: flex;
-    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
     margin-top: clamp(32px, 4vh, 48px);
     font-size: 14px;
     letter-spacing: 0.01em;
