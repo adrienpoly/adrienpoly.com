@@ -35,6 +35,7 @@ function facts(recipe: Recipe): string {
     yieldText(recipe),
     `${labels.prep} ${formatMinutes(data.prepTime, lang)}`,
     data.cookTime && `${labels.cook} ${formatMinutes(data.cookTime, lang)}`,
+    data.restTime && `${labels.rest} ${formatMinutes(data.restTime, lang)}`,
   ]
     .filter(Boolean)
     .join(" · ");

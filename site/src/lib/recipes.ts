@@ -36,6 +36,7 @@ export const LABELS = {
     yieldLabel: "Portions",
     prep: "Préparation",
     cook: "Cuisson",
+    rest: "Repos",
     ingredients: "Ingrédients",
     steps: "Préparation",
     notes: "Notes",
@@ -54,6 +55,7 @@ export const LABELS = {
     yieldLabel: "Yield",
     prep: "Prep",
     cook: "Cook",
+    rest: "Rest",
     ingredients: "Ingredients",
     steps: "Method",
     notes: "Notes",
@@ -141,6 +143,7 @@ export function recipeJsonLd(recipe: Recipe, pageUrl: URL, imageUrl?: URL) {
   const { data } = recipe;
   const prep = maxMinutes(data.prepTime);
   const cook = data.cookTime ? maxMinutes(data.cookTime) : 0;
+  const rest = data.restTime ? maxMinutes(data.restTime) : 0;
   return {
     "@context": "https://schema.org",
     "@type": "Recipe",
@@ -155,7 +158,7 @@ export function recipeJsonLd(recipe: Recipe, pageUrl: URL, imageUrl?: URL) {
     recipeYield: [String(data.servings), yieldText(recipe)],
     prepTime: isoDuration(prep),
     ...(data.cookTime && { cookTime: isoDuration(cook) }),
-    totalTime: isoDuration(prep + cook),
+    totalTime: isoDuration(prep + cook + rest),
     recipeCategory: data.category,
     ...(data.cuisine && { recipeCuisine: data.cuisine }),
     ...(data.keywords.length && { keywords: data.keywords.join(", ") }),

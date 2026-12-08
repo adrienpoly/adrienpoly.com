@@ -48,6 +48,8 @@ const recipes = defineCollection({
         yield: z.string().min(1).optional(),
         prepTime: minutes,
         cookTime: minutes.optional(),
+        // Resting, rising, marinating or chilling: not in schema.org, but counted in totalTime.
+        restTime: minutes.optional(),
         category: z.string().min(1),
         cuisine: z.string().min(1).optional(),
         keywords: z.array(z.string().min(1)).default([]),

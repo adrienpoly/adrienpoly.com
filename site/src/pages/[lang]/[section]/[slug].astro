@@ -76,6 +76,14 @@ const alternates = [recipe, translation].map((r) => ({ lang: r.lang, href: r.url
             </div>
           )
         }
+        {
+          data.restTime && (
+            <div>
+              <dt>{labels.rest}</dt>
+              <dd>{formatMinutes(data.restTime, lang)}</dd>
+            </div>
+          )
+        }
       </dl>
     </header>
 

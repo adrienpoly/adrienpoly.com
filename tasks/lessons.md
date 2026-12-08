@@ -29,3 +29,9 @@
 - **Failure mode**: adding a fifth template made the template sheet taller than a short screen. A sheet is as tall as its content, so the last entries were simply cut off, with no scrolling. It was already the case at 320 × 568 with four templates, and I had not seen it: I had checked that screen size for other sheets only.
 - **Detection signal**: at 390 × 844 the sheet ended exactly at the bottom of the screen (`body 125→844 of 844`). A fit with zero margin on the largest test size means an overflow on every smaller one.
 - **Prevention rule**: after adding anything to a bottom sheet, measure it at 320 × 568 and at 390 × 664 (Safari with its bars), not only at the full iPhone size. A sheet that can outgrow the screen must scroll (see `CLAUDE.md`).
+
+## A new home link overflowed on a narrow phone (2026-12-08)
+
+- **Failure mode**: adding "Recipes" to the home links made the row wider than a 320px screen; the row did not wrap, so "LinkedIn" was cut off. `CLAUDE.md` only asked to check a short window (700px tall).
+- **Detection signal**: the 320px screenshot, taken through an exact-size iframe, showed the last link clipped at the right edge.
+- **Prevention rule**: after adding anything to a row of the home page, check 320px wide as well as 700px tall. The links now wrap.
