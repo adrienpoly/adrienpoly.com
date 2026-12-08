@@ -1,0 +1,317 @@
+---
+// One recipe: /fr/recettes/<slug>/ and /en/recipes/<slug>/.
+import { render } from "astro:content";
+import { getImage, Image } from "astro:assets";
+import Page from "../../../layouts/Page.astro";
+import {
+  formatMinutes,
+  getRecipes,
+  jsonForScript,
+  LABELS,
+  LANGS,
+  recipeJsonLd,
+  SECTION,
+  sectionUrl,
+  yieldText,
+  type LocalizedRecipe,
+} from "../../../lib/recipes";
+import "../../../styles/prose.css";
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    LANGS.map(async (lang) =>
+      (await getRecipes(lang)).map((localized) => ({
+        params: { lang, section: SECTION[lang], slug: localized.recipe.data.slug },
+        props: localized,
+      })),
+    ),
+  );
+  return paths.flat();
+}
+
+type Props = LocalizedRecipe;
+
+const { recipe, translation } = Astro.props;
+const { lang, data } = recipe;
+const labels = LABELS[lang];
+const { Content } = await render(recipe.entry);
+const hasNotes = Boolean(recipe.entry.body?.trim());
+
+const pageUrl = new URL(recipe.url, Astro.site);
+const jsonLdImage = data.image ? await getImage({ src: data.image, width: 1200, format: "jpg" }) : undefined;
+const jsonLd = recipeJsonLd(recipe, pageUrl, jsonLdImage && new URL(jsonLdImage.src, Astro.site));
+
+const alternates = [recipe, translation].map((r) => ({ lang: r.lang, href: r.url }));
+---
+
+<Page title={data.title} description={data.description} lang={lang} alternates={alternates}>
+  <script type="application/ld+json" slot="head" set:html={jsonForScript(jsonLd)} />
+
+  <article>
+    <header class="recipe-header">
+      <p class="recipe-meta">
+        <span>{[data.category, data.cuisine].filter(Boolean).join(" · ")}</span>
+        {data.draft && <span class="draft">{labels.draft}</span>}
+        <a class="other-lang" href={translation.url} hreflang={translation.lang} lang={translation.lang}>
+          {labels.otherLanguage}
+        </a>
+      </p>
+      <h1>{data.title}</h1>
+      <p class="recipe-lede">{data.description}</p>
+
+      <dl class="facts">
+        <div>
+          <dt>{labels.yieldLabel}</dt>
+          <dd>{yieldText(recipe)}</dd>
+        </div>
+        <div>
+          <dt>{labels.prep}</dt>
+          <dd>{formatMinutes(data.prepTime, lang)}</dd>
+        </div>
+        {
+          data.cookTime && (
+            <div>
+              <dt>{labels.cook}</dt>
+              <dd>{formatMinutes(data.cookTime, lang)}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      data.image && (
+        <Image
+          class="photo"
+          src={data.image}
+          alt={data.imageAlt ?? ""}
+          widths={[728, 1456]}
+          sizes="(max-width: 776px) calc(100vw - 40px), 728px"
+          loading="eager"
+        />
+      )
+    }
+
+    <section class="ingredients" aria-labelledby="ingredients-heading">
+      <h2 id="ingredients-heading">{labels.ingredients}</h2>
+      <ul>
+        {data.ingredients.map((ingredient) => <li>{ingredient}</li>)}
+      </ul>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-heading">
+      <h2 id="steps-heading">{labels.steps}</h2>
+      <ol>
+        {data.steps.map((step, index) => <li id={`step-${index + 1}`}>{step}</li>)}
+      </ol>
+    </section>
+
+    {
+      hasNotes && (
+        <section class="notes" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">{labels.notes}</h2>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <p class="recipe-back"><a href={sectionUrl(lang)}>{labels.allRecipes}</a></p>
+</Page>
+
+<style>
+  .recipe-header {
+    margin-bottom: 40px;
+  }
+
+  .recipe-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0 0 18px;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+  }
+
+  .other-lang {
+    margin-left: auto;
+    padding-bottom: 2px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 0.2s;
+  }
+
+  .other-lang:hover {
+    border-color: var(--accent);
+  }
+
+  .draft {
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 5.2vw, 44px);
+    font-weight: 560;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--text-strong);
+    text-wrap: balance;
+  }
+
+  .recipe-lede {
+    margin: 18px 0 0;
+    font-size: 20px;
+    font-weight: 380;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 32px 0 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .facts dt {
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-strong);
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 48px;
+    border-radius: 10px;
+  }
+
+  section + section {
+    margin-top: 48px;
+  }
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: 26px;
+    font-weight: 560;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+  }
+
+  .ingredients ul,
+  .steps ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .ingredients li {
+    position: relative;
+    padding: 10px 0 10px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ingredients li:first-child {
+    border-top: 1px solid var(--border);
+  }
+
+  .ingredients li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: calc(10px + 0.8em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .steps ol {
+    counter-reset: step;
+  }
+
+  .steps li {
+    position: relative;
+    padding-left: 48px;
+    counter-increment: step;
+    text-wrap: pretty;
+  }
+
+  .steps li + li {
+    margin-top: 22px;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 28px;
+    text-align: center;
+    color: var(--text-strong);
+  }
+
+  .recipe-back {
+    margin: 64px 0 0;
+    font-size: 14px;
+  }
+
+  .recipe-back a {
+    padding-bottom: 3px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 0.2s;
+  }
+
+  .recipe-back a:hover {
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .recipe-lede {
+      font-size: 18px;
+    }
+
+    .steps li {
+      padding-left: 42px;
+    }
+  }
+</style>

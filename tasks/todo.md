@@ -1,3 +1,33 @@
+# Recipes section (FR + EN), published from Codex — 2026-12-08
+
+Branch: `feat/recipes`. Ends with a PR, nothing merged.
+
+## Acceptance criteria
+
+- One folder per recipe in `site/src/content/recipes/<id>/` with `fr.md` and `en.md` (structured frontmatter) and an optional photo.
+- Pages at `/fr/recettes/<slug>/` and `/en/recipes/<slug>/`, lists at `/fr/recettes/` and `/en/recipes/`, linked to each other with `hreflang`.
+- Each recipe page carries valid schema.org `Recipe` JSON-LD (name, image if any, author, dates, yield, ISO times, ingredients, HowToStep instructions).
+- Build fails if a recipe misses a language, has an invalid field or a duplicate slug.
+- Codex skill `.agents/skills/add-recipe/SKILL.md` (also visible to Claude Code) that adds a recipe and opens a PR.
+- First recipe: Soufflé au fromage. Home "Recipes" link; home still fits a 700px-tall window.
+
+## Checklist
+
+- [ ] Schema + `lib/recipes.ts` (pairing, URLs, JSON-LD)
+- [ ] Base/Page: `lang`, alternates, head slot, nav
+- [ ] List + recipe pages, styles
+- [ ] Soufflé FR + EN
+- [ ] Home link
+- [ ] Skill
+- [ ] Verify: check, build, JSON-LD parsed + validated, missing-language failure, screenshots desktop + phone, home at 700px tall
+- [ ] CLAUDE.md, commit, PR
+
+## Working notes
+
+- The glob loader uses a `slug` frontmatter field as the entry id: ids are set with `generateId` (`<folder>/<lang>`) so FR and EN slugs may be equal.
+
+---
+
 # Astro site with articles + installable PWAs
 
 Full plan: `~/.claude/plans/delightful-puzzling-horizon.md`. Branch: `feat/astro-site-and-pwa`.

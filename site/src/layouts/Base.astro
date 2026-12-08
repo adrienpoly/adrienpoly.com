@@ -3,16 +3,21 @@
 interface Props {
   title: string;
   description?: string;
+  lang?: string;
+  /** The same page in other languages, for <link rel="alternate" hreflang>. Include this page too. */
+  alternates?: { lang: string; href: string }[];
 }
 
 const {
   title,
   description = "Adrien Poly, CTO and product builder based in Bordeaux.",
+  lang = "en",
+  alternates = [],
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,6 +31,8 @@ const {
     <link rel="manifest" href="/assets/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="Adrien Poly" href="/rss.xml" />
     <meta name="theme-color" content="#0b0b0c" />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={new URL(alt.href, Astro.site)} />)}
+    <slot name="head" />
   </head>
   <body>
     <slot />
