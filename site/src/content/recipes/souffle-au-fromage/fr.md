@@ -9,6 +9,8 @@ cookTime: [30, 35]
 category: Plat
 cuisine: Française
 keywords: [soufflé, fromage, comté, béchamel]
+image: ./photo.webp
+imageAlt: Soufflé au fromage doré et démoulé sur une planche en bois
 ingredients:
   - 4 œufs
   - 40 g de beurre, plus un peu pour le moule
